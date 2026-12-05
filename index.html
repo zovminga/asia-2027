@@ -12,10 +12,10 @@
 <style>
 :root{
   box-sizing:border-box;
-  --paper:#F3F1EB; --grid:#E3E0D6; --ink:#14161C; --ink2:#6B6A63; --ink3:#B6B4AA;
+  --paper:#F3F1EB; --ink:#14161C; --ink2:#6B6A63; --ink3:#B6B4AA;
   --blue:#2B3FF0; --blue-d:#1B29A8; --blue-pale:#E0E4FD; --blue-ghost:#F0F2FE;
   --card:#FFFFFF; --sep:#E6E3DA;
-  --jp:#0A7166; --jp-pale:#DDF0ED; --sea:#FBFAF6; --other:#ECEAE2;
+  --jp:#0A7166; --jp-pale:#DDF0ED; --sea:#FBFAF6; --other:#F1EFE8; --land:#E4E1D7;
   --bad:#B23A1F;
   --hot:#B0287A; --hot-pale:#F9E3EF;
   /* три размера текста: подпись заглавными · пояснение · основной текст.
@@ -25,23 +25,29 @@
 @media(max-width:620px){:root{--f1:12.5px;--f2:14.5px;--f3:17px}}
 /* dark colours follow the reader's system setting: there is no theme button */
 @media(prefers-color-scheme:dark){:root{
-  --paper:#0B0C10; --grid:#191B22; --ink:#F3F1EB; --ink2:#95948D; --ink3:#4F4E49;
+  --paper:#0B0C10; --ink:#F3F1EB; --ink2:#95948D; --ink3:#4F4E49;
   --blue:#6478FF; --blue-d:#9DA8FF; --blue-pale:#191F4D; --blue-ghost:#121530;
   --card:#14161C; --sep:#23252E;
-  --jp:#3FBFAF; --jp-pale:#0E2B28; --sea:#0E1014; --other:#191B21;
+  --jp:#3FBFAF; --jp-pale:#0E2B28; --sea:#0E1014; --other:#15171C; --land:#22242C;
   --bad:#F0795F;
   --hot:#F07AC0; --hot-pale:#3A1530;
 }}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--paper);color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-  font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:24px 24px}
+  font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
 /* ширина 1280 px: при ней колонка карты — 950 px, и карта не листается вбок */
 main{max-width:1280px;margin:0 auto;padding:22px 18px 64px}
 
-.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px}
+/* whose route: one of three sides. Same as #us, #par, #mom in the address */
+.who{display:flex;background:var(--card);border:1.5px solid var(--blue);padding:3px;gap:3px}
+.who button{border:0;background:transparent;color:var(--blue);font:inherit;font-size:var(--f3);font-weight:700;
+  padding:6px 14px;min-height:34px;cursor:pointer}
+.who button:hover{background:var(--blue-ghost)}
+.who button[aria-pressed="true"]{background:var(--blue);color:var(--card)}
+.who button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:620px){.who{flex:1 1 100%}.who button{flex:1;padding:6px 4px;font-size:var(--f2);white-space:nowrap}}
 .brand span{color:var(--ink2);font-weight:700;letter-spacing:.14em;font-size:13px;margin-left:8px}
 .brand{font-size:21px;font-weight:800;letter-spacing:.2em;color:var(--blue);text-transform:uppercase;margin:0;line-height:1.2}
 /* text only for screen readers: a heading or a comma the eye does not need */
@@ -58,24 +64,21 @@ h1{font-size:40px;line-height:.98;font-weight:800;letter-spacing:-.025em;margin:
 .grid{display:grid;gap:18px;align-items:start;
   /* map column 950 px at the full page width: the 945 px map does not scroll sideways */
   grid-template-columns:minmax(0,1fr) 276px;
-  grid-template-areas:"plan rcol" "map rcol" "buy rcol"}
+  grid-template-areas:"map rcol" "plan rcol"}
 .grid>.mapcol{grid-area:map;min-width:0}
-.grid>.rcol{grid-area:rcol;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
-.grid>#buy{grid-area:buy}
+.grid>.rcol{grid-area:rcol;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;display:grid;gap:14px}
 .grid>#plan{grid-area:plan;margin:0}
-/* phone and tablet: the day plan first, then the money, what is left to buy, the map */
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"plan" "rcol" "buy" "map"}
-  .grid>.rcol{position:static}}
+/* phone and tablet: the map, the day plan, then the money and what is left to buy */
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "plan" "rcol"}
+  .grid>.rcol{position:static;max-height:none}}
 
 .mapbox{position:relative;border:1.5px solid var(--blue);background:var(--card);overflow:hidden}
 svg.map{display:block;width:100%;height:auto}
 
 /* состояния линий */
 .land{transition:opacity .22s ease}
-.land.china{fill:var(--blue-pale);stroke:var(--blue);stroke-width:.9;opacity:.9}
-.land.japan{fill:var(--jp-pale);stroke:var(--jp);stroke-width:.9;opacity:.9}
-.land.korea{fill:var(--other);stroke:var(--ink3);stroke-width:.7;opacity:.8}
-.land.other{fill:var(--other);stroke:var(--ink3);stroke-width:.6;opacity:.5}
+.land.china,.land.japan{fill:var(--land);stroke:var(--ink3);stroke-width:.8}
+.land.korea,.land.other{fill:var(--other);stroke:var(--ink3);stroke-width:.6}
 .edge{fill:none;stroke-linecap:round}
 .cityg{cursor:pointer}
 /* Плавность включается после первой отрисовки. Иначе при загрузке все ценники
@@ -84,14 +87,17 @@ svg.map{display:block;width:100%;height:auto}
 .map.ready .tick,.map.ready .cityg{transition:opacity .22s ease}
 .hit{fill:none;stroke:transparent;stroke-width:22;cursor:pointer}
 
-/* панельки в углах карты */
-.overlay{position:absolute;border:1.5px solid var(--blue);background:var(--card);padding:10px 12px;font-size:11.5px;
-  letter-spacing:.05em;color:var(--ink2);line-height:1.6}
-.ov-key{left:14px;bottom:14px}
-.ov-key b{display:block;font-size:var(--f1);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:7px}
-.ov-key div{display:flex;align-items:center;gap:8px}
-/* карта шире своей рамки и листается вбок: легенда уехала бы вместе с ней за край */
-.mapbox.pan .ov-key{display:none}
+/* legend: one line under the map */
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:var(--f2);color:var(--ink2)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.mapbox.city~.key{display:none}
+/* map labels: name and dates with a halo of the card colour */
+.cityg .nm{font-size:12.5px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+.cityg .dt{font-size:10.5px;font-weight:600;fill:var(--ink2);paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+.cityg.k-other .nm{font-size:11px;font-weight:600;fill:var(--ink2)}
+.cityg.k-trip .nm{font-size:11.5px}
+.cityg .num{font-size:11.5px;font-weight:800;fill:var(--card);pointer-events:none}
+.cityg:hover .nm{text-decoration:underline}
 
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1.5px solid var(--blue);
   padding:10px 12px;font-size:13px;min-width:190px;opacity:0;transition:opacity .14s;z-index:9;line-height:1.5}
@@ -136,8 +142,22 @@ svg.map{display:block;width:100%;height:auto}
 .card .btn.gh{background:transparent;color:var(--blue)}
 .card .btn:hover{background:var(--blue-d);color:var(--card);border-color:var(--blue-d)}
 .plan{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto}
-.plan li{display:grid;grid-template-columns:56px 1fr;gap:11px;padding:10px 14px;border-top:1px solid var(--sep)}
+.plan li{border-top:1px solid var(--sep)}
 .plan li:first-child{border-top:0}
+/* a day is one line; the button unfolds flight times, notes and where we sleep */
+.plan .pr{box-sizing:border-box;width:100%;display:grid;grid-template-columns:56px minmax(0,1fr) 18px;gap:11px;
+  padding:10px 14px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;align-items:start}
+.plan .pr:hover{background:var(--blue-ghost)}
+.plan div.pr{cursor:default}
+.plan div.pr:hover{background:none}
+.plan .pr:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.plan .pr .chev{width:18px;height:18px;margin-top:2px;stroke:var(--blue);fill:none;stroke-width:2;transition:transform .18s}
+.plan .pr[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.plan li.today .pr .d::after{content:'сегодня';display:block;font-size:var(--f1);color:var(--card);background:var(--blue);
+  padding:0 4px;margin-top:3px;width:max-content}
+.plan .pd{padding:0 14px 12px 81px;animation:unfold .18s ease}
+@keyframes unfold{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media(max-width:620px){.plan .pd{padding-left:14px}}
 .plan li.move{background:var(--blue-ghost)}
 .plan li.met{box-shadow:inset 4px 0 0 var(--blue)}
 .plan li.met .d{color:var(--blue)}
@@ -149,15 +169,63 @@ svg.map{display:block;width:100%;height:auto}
 .plan .c{font-size:var(--f2);line-height:1.35;display:block;margin-top:1px}
 .plan .ex{font-size:var(--f2);color:var(--ink2);line-height:1.4;display:block;margin-top:3px}
 .stat{border:1.5px solid var(--blue);padding:14px;background:var(--card);margin-bottom:14px}
-.stat b{display:block;font-size:38px;font-weight:800;letter-spacing:-.03em;color:var(--blue);line-height:.95}
+.stat>b{display:block;font-size:38px;font-weight:800;letter-spacing:-.03em;color:var(--blue);line-height:.95}
+.stat #paid{margin-top:10px}
+@media(max-width:620px){.stat>b{font-size:30px}}
 .stat span{font-size:var(--f1);font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);display:block;margin-top:7px}
 .side{border:1.5px solid var(--blue);background:var(--card)}
 .side h2{font-size:var(--f1);font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:0;padding:12px 14px;border-bottom:1.5px solid var(--blue);color:var(--blue)}
+.side h2:has(.fold-b){padding:0}
+.fold-b{box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 14px;min-height:44px;background:none;border:0;font:inherit;color:inherit;letter-spacing:inherit;
+  text-transform:inherit;text-align:left;cursor:pointer}
+.fold-b::after{content:'−';font-size:18px;letter-spacing:0;line-height:1}
+.fold-b[aria-expanded="false"]::after{content:'+'}
+.fold-b:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.side:has(.fold-b[aria-expanded="false"]) h2{border-bottom:0}
+/* the table of all three sides sits inside its own frame at the bottom */
+.tlw{margin-top:18px}
+.tlw .tl{border:0;margin:0}
+.tlw .dayp{border:0;border-top:1.5px solid var(--blue);margin:0}
+/* stop card under the map: a city of the route or a leg */
+.stop{border:1.5px solid var(--blue);background:var(--card);margin-top:10px;animation:unfold .18s ease}
+.stop[hidden]{display:none}
+.stop .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--sep)}
+.stop .sn{flex:none;width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--card);
+  font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.stop .hd div{flex:1;min-width:0}
+.stop h3{margin:0;font-size:17px;font-weight:800;line-height:1.2}
+.stop h3:focus{outline:none}
+.stop h3:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stop .hd small{display:block;font-size:var(--f2);color:var(--ink2);margin-top:2px}
+.stop .x{flex:none;border:1.5px solid var(--blue);background:transparent;color:var(--blue);font:inherit;font-size:16px;
+  font-weight:800;line-height:1;width:32px;height:32px;cursor:pointer}
+.stop .x:hover{background:var(--blue);color:var(--card)}
+.stop .bd{padding:4px 14px 12px}
+.stop .rw{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:8px 0;
+  border-bottom:1px solid var(--sep);font-size:var(--f3)}
+.stop .rw:last-child{border-bottom:0}
+.stop .rw small{display:block;font-size:var(--f2);color:var(--ink2);margin-top:1px}
+.stop .rw .k{color:var(--ink2)}
+.stop .rw b{font-weight:800}
+.stop .ok{font-size:var(--f2);font-weight:700;color:var(--jp);white-space:nowrap}
+.stop .days{list-style:none;margin:6px 0 0;padding:0;font-size:var(--f3)}
+.stop .days li{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:4px 0;line-height:1.35}
+.stop .days li b{font-size:var(--f2);font-weight:800;color:var(--blue);padding-top:2px}
+.stop .days li small{display:block;font-size:var(--f2);color:var(--ink2)}
+.stop .note{font-size:var(--f2);color:var(--ink2);line-height:1.45;margin:8px 0 0}
+.stop .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stop .acts a,.stop .acts button{border:1.5px solid var(--blue);background:transparent;color:var(--blue);font:inherit;
+  font-size:var(--f2);font-weight:800;padding:6px 12px;min-height:34px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center}
+.stop .acts .main{background:var(--blue);color:var(--card)}
+.stop .acts a:hover,.stop .acts button:hover{background:var(--blue-d);border-color:var(--blue-d);color:var(--card)}
+.stop .acts a:focus-visible,.stop .acts button:focus-visible,.stop .x:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .leg{list-style:none;margin:0;padding:0}
 .leg li{border-top:1px solid var(--sep)}
 .leg li:first-child{border-top:0}
 .leg .row{box-sizing:border-box;width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit;padding:10px 14px;min-height:46px;
-  display:grid;grid-template-columns:52px 20px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center}
+  display:grid;gap:4px 12px;align-items:center}
 .leg button.row{cursor:pointer;transition:background .15s}
 .leg button.row:hover,.leg button.row.on{background:var(--blue-ghost)}
 .leg .dt{font-size:var(--f2);font-weight:700;color:var(--ink);white-space:nowrap}
@@ -177,14 +245,13 @@ svg.map{display:block;width:100%;height:auto}
 .side .done .leg{border-top:1px solid var(--sep)}
 .side .empty{padding:12px 14px;font-size:var(--f3);color:var(--ink2);margin:0}
 /* phone: date and price on the first line, name below */
-@media(max-width:620px){
-  .leg .row{grid-template-columns:20px minmax(0,1fr) auto;padding:10px 12px}
-  .leg .row .dt{grid-column:2;grid-row:1}
-  .leg .row svg{grid-column:1;grid-row:1/3}
-  .leg .row .nm{grid-column:2/4;grid-row:2}
-  .leg .row .pr{grid-column:3;grid-row:1}
-  .leg .row .pill,.leg .row .ok{grid-column:2/4;grid-row:3;justify-self:start}
-  .leg .mt{display:block;margin:0}}
+.leg .row{grid-template-columns:20px minmax(0,1fr) auto;padding:10px 12px}
+.leg .row .dt{grid-column:2;grid-row:1}
+.leg .row svg{grid-column:1;grid-row:1/3}
+.leg .row .nm{grid-column:2/4;grid-row:2}
+.leg .row .pr{grid-column:3;grid-row:1}
+.leg .row .pill,.leg .row .ok{grid-column:2/4;grid-row:3;justify-self:start}
+.leg .mt{display:block;margin:0}
 
 #trail .plan{max-height:none;background:var(--card)}
 /* print and calendar: under the plan heading */
@@ -351,9 +418,8 @@ svg.map{display:block;width:100%;height:auto}
 .cpan .sp{display:block;font-size:var(--f2);color:var(--ink2);margin-top:3px}
 
 /* --- правая колонка: цена, три числа, что куплено — одной панелью ---------- */
-.rcol .stat{margin:0;border-bottom:0;padding-bottom:10px}
-.rcol .card{margin:0;border-top:0}
-.sumx{padding:0 14px 12px}
+.rcol .stat{margin:0}
+.sumx{padding:0}
 .sumx .brk{font-size:var(--f2);color:var(--ink2);line-height:1.4}
 .sumx .prog{height:6px;background:var(--blue-pale);margin-top:12px}
 .sumx .prog i{display:block;height:100%;background:var(--jp)}
@@ -479,7 +545,6 @@ svg[data-hide~="plan"] .k-plan,svg[data-hide~="see"] .k-see,svg[data-hide~="hub"
 svg[data-hide~="hotel"] .k-hotel{display:none}
 .cbank{fill:none;stroke:var(--blue);stroke-linecap:round;stroke-linejoin:round}
 .criver{fill:none;stroke:var(--sea);stroke-linecap:round;stroke-linejoin:round}
-.mapbox.city .ov-key{display:none}
 /* Подписи на карте заданы в единицах холста 900 × 620 и сжимаются вместе с картой.
    Чтобы подпись 10,5 была на экране не мельче 11 px, карта не бывает уже 945 px —
    в любом виде: вся карта, страна, схема города. В колонке уже этого она листается
@@ -539,15 +604,17 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   .side h2,.nx-h,.cpan h4,.dayp .dh{letter-spacing:.04em}
   .brand{letter-spacing:.12em}}
 /* the reader asked the system for less motion */
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* paper: the own plan with hotel addresses, one or two A4 sheets */
 @media print{
-  :root{--paper:#fff;--grid:#fff;--ink:#000;--ink2:#333;--ink3:#777;--blue:#000;--blue-d:#000;--blue-pale:#fff;
+  :root{--paper:#fff;--ink:#000;--ink2:#333;--ink3:#777;--blue:#000;--blue-d:#000;--blue-pale:#fff;
     --blue-ghost:#fff;--card:#fff;--sep:#bbb;--jp:#000;--jp-pale:#fff;--bad:#000;--hot:#000}
   body{background:#fff}
   main{padding:0;max-width:none}
   .grid{display:block}
-  #tl,#dayp,.mapcol,.rcol,#buy,#ref,.nx-more,.nx-list,.ptools,.taxi,.offl,.sr{display:none!important}
+  #tlw,.mapcol,.rcol,#ref,.who,.nx-more,.nx-list,.ptools,.taxi,.offl,.sr,.plan .chev{display:none!important}
+  .plan .pd[hidden]{display:block!important}
+  .plan .pr{padding-bottom:2px}
   .side,.next{border:1px solid #000}
   .plan li{break-inside:avoid;box-shadow:none}
   .plan li.move{background:#fff}
@@ -561,6 +628,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
 
 <div class="top">
   <h1 class="brand">Азия 2027 <span>маршрут</span></h1>
+  <div class="who" id="who" role="group" aria-label="Чей маршрут показать"></div>
 </div>
 <p class="offl" id="offl" hidden>Нет связи: показана сохранённая копия страницы. Отметки «куплено» и «оплачено» могут быть старыми.</p>
 
@@ -571,9 +639,6 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   или из окна предпросмотра карта не работает.</p>
 </noscript>
 <div class="next" id="next"></div>
-<h2 class="sr">Кто где по дням</h2>
-<div class="tl" id="tl"></div>
-<div class="dayp" id="dayp" aria-live="polite"></div>
 <div class="tx" id="taxi" role="dialog" aria-modal="true" aria-label="Адрес для такси" hidden></div>
 
 <div class="grid">
@@ -583,34 +648,33 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     <div class="mapbox" id="box">
       <svg class="map" id="svg" viewBox="0 0 900 620" role="group" aria-label="Карта маршрутов по Китаю и Японии"></svg>
       <div class="cpop" id="cpop" role="dialog" aria-label="Что это за место" hidden></div>
-
-      <div class="overlay ov-key">
-        <b>Чем ехать</b>
-        <div><svg width="40" height="9"><path d="M2 6Q20 1 38 6" stroke="var(--blue)" stroke-width="2.2" fill="none"/></svg> самолёт</div>
-        <div><svg width="40" height="9"><path d="M2 6Q20 1 38 6" stroke="var(--blue)" stroke-width="2.2" fill="none"/><path d="M9 2.4v4.6M16 1.3v4.6M23 1.2v4.6M30 2v4.6" stroke="var(--blue)" stroke-width="1.3"/></svg> поезд</div>
-        <div><svg width="40" height="9"><path d="M2 6Q20 1 38 6" stroke="var(--blue)" stroke-width="2.2" fill="none" stroke-dasharray="1 4.5" stroke-linecap="round"/></svg> метро</div>
-        <div><svg width="40" height="9"><path d="M2 6Q20 1 38 6" stroke="var(--blue)" stroke-width="2.2" fill="none" stroke-dasharray="7 4"/></svg> автобус</div>
-      </div>
-
       <div class="tip" id="tip"></div>
     </div>
+    <div class="key" id="key">
+      <span><svg width="34" height="10" aria-hidden="true"><path d="M2 5H32" stroke="var(--blue)" stroke-width="3.2" stroke-linecap="round"/></svg>ваш путь</span>
+      <span><svg width="34" height="10" aria-hidden="true"><path d="M2 5H32" stroke="var(--blue)" stroke-width="2.2"/><path d="M9 2v6M16 2v6M23 2v6" stroke="var(--blue)" stroke-width="1.3"/></svg>поезд</span>
+      <span><svg width="34" height="10" aria-hidden="true"><path d="M2 5H32" stroke="var(--blue)" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/></svg>метро</span>
+      <span><svg width="34" height="10" aria-hidden="true"><path d="M2 5H32" stroke="var(--blue)" stroke-width="1.6" stroke-dasharray="6 5"/></svg>из дома и домой</span>
+      <span><svg width="34" height="10" aria-hidden="true"><path d="M2 5H32" stroke="var(--ink3)" stroke-width="1.4" stroke-dasharray="3 4"/></svg>маршруты других</span>
+      <span><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="var(--blue)"/><text x="10" y="14" text-anchor="middle" font-size="11" font-weight="800" fill="var(--card)">1</text></svg>остановка по порядку — нажмите</span>
+    </div>
+    <div class="stop" id="stop" hidden></div>
     <div id="cities"></div>
   </div>
 
   <div class="rcol">
     <div class="stat"><b id="sum">—</b><span id="sumlab">на человека</span>
+      <div id="paid"></div>
       <div class="basis" id="cur" role="group" aria-label="Валюта">
         <button data-c="eur" aria-pressed="true">Евро</button>
         <button data-c="rub" aria-pressed="false">Рубли</button>
       </div>
     </div>
-    <div class="card" id="card" hidden></div>
+    <section class="side" id="buy">
+      <h2><button type="button" class="fold-b" id="sideh" aria-expanded="true" aria-controls="leg">Что осталось купить</button></h2>
+      <div id="leg"></div>
+    </section>
   </div>
-
-  <section class="side" id="buy">
-    <h2 id="sideh">Перелёты, поезда, метро</h2>
-    <div id="leg"></div>
-  </section>
 
   <section class="side" id="plan">
     <h2 id="planh">План по дням</h2>
@@ -618,6 +682,14 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     <div id="trail"></div>
   </section>
 </div>
+
+<section class="side tlw" id="tlw">
+  <h2><button type="button" class="fold-b" id="tlh" aria-expanded="true" aria-controls="tlbody">Кто где по дням — все три стороны</button></h2>
+  <div id="tlbody">
+    <div class="tl" id="tl"></div>
+    <div class="dayp" id="dayp" aria-live="polite"></div>
+  </div>
+</section>
 
 <details class="facts fold" id="ref">
   <summary>Справка: откуда цены и когда продают билеты на поезда<span class="sg">+</span></summary>
@@ -718,9 +790,13 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   // was opened from, pt — the chosen point of the scheme, day — the day panel (undefined:
   // not decided yet, the table opens today in the trip), nx — «ещё N» unfolded,
   // doneOpen — «Уже куплено» unfolded, from — the control the scheme was opened with
+  // city — the stop whose card is open under the map, hl — the city of the unfolded plan
+  // row (a ring on the map), open — unfolded plan rows, buyOpen and tlOpen — the folding
+  // headings «Что осталось купить» and «Кто где по дням» (undefined: by screen width)
   var st={city:null,hot:null,set:null,group:'us',win:WINDOWS[0].k,leg:null,
     mode:'all',pick:{},cur:'eur',sch:null,back:'all',pt:null,
-    day:undefined,nx:false,doneOpen:undefined,from:null};
+    day:undefined,nx:false,doneOpen:undefined,from:null,
+    hl:null,open:undefined,buyOpen:undefined,tlOpen:undefined};
   // smooth scrolling unless the reader asked the system for less motion
   var SMOOTH=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   var MS=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
@@ -763,10 +839,8 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   // имя нужно и тому концу участка, которого в этом виде нет, поэтому запасной ход — общий вид
   function pos(id){return posIn(det(),id)||posAll(id)}
 
-  // бумага в клетку и рамка детального вида
-  var pat=N('pattern',{id:'gp',width:24,height:24,patternUnits:'userSpaceOnUse'});
-  pat.appendChild(N('path',{d:'M24 0H0V24',fill:'none',stroke:'var(--grid)','stroke-width':1}));
-  var defs=N('defs',{});defs.appendChild(pat);
+  // рамка детального вида
+  var defs=N('defs',{});
   Object.keys(DETS).forEach(function(m){
     var c=DETS[m].clip,cl=N('clipPath',{id:'clip-'+m});
     cl.appendChild(N('rect',{x:c.x,y:c.y,width:c.w,height:c.h}));defs.appendChild(cl);
@@ -787,7 +861,6 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
 
     var fr=zoomed?D.clip:{x:0,y:0,w:W,h:H};
     gBg.appendChild(N('rect',{x:fr.x,y:fr.y,width:fr.w,height:fr.h,fill:'var(--sea)'}));
-    gBg.appendChild(N('rect',{x:fr.x,y:fr.y,width:fr.w,height:fr.h,fill:'url(#gp)',opacity:.6}));
     var gLand=N('g',zoomed?{'clip-path':'url(#clip-'+D.id+')',
       transform:'translate('+D.dx+','+D.dy+') scale('+D.k+')'}:{});
     gBg.appendChild(gLand);
@@ -803,31 +876,27 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     // с увеличением и выросли бы в DET.k раз, «ЯПОНИЯ» уехала бы за рамку целиком,
     // «КОРЕЯ» обрезалась бы до полоски. Да и подписывать Китай на карте Китая незачем
     if(!zoomed)REGIONS.forEach(function(r){
-      var col=r.n==='Япония'?'var(--jp)':r.n==='Китай'?'var(--blue)':'var(--ink3)';
-      var t=N('text',{x:r.x,y:r.y,'text-anchor':'middle','font-size':12,'font-weight':800,
-        'letter-spacing':'.22em',fill:col,opacity:.5});
+      var t=N('text',{x:r.x,y:r.y,'text-anchor':'middle','font-size':11,'font-weight':700,
+        'letter-spacing':'.22em',fill:'var(--ink2)'});
       t.textContent=r.n.toUpperCase();gLand.appendChild(t);
     });
-    var comp=N('g',{transform:'translate('+(fr.x+fr.w-74)+','+(fr.y+72)+')',opacity:.5});
-    comp.appendChild(N('path',{d:'M0 -16L5 6 0 1 -5 6Z',fill:'var(--ink3)'}));
-    var north=N('text',{x:0,y:-21,'text-anchor':'middle','font-size':10.5,'font-weight':800,fill:'var(--ink3)'});
-    north.textContent='С';comp.appendChild(north);gBg.appendChild(comp);
 
     // точки за рамкой: дом, а в детальном виде ещё и Япония
-    var chips=zoomed?D.EDGE:GATE;
-    // a home city nobody flies from in the visible sets (Kazan after the Moscow tickets) stays off the map
+    var chips=zoomed?D.EDGE:GATE,CH={};
+    // a city nobody's visible route goes through (Kazan after the Moscow tickets) is not drawn
     var used={};
     E.forEach(function(e){if(LIVE[e.id]){used[e.a]=1;used[e.b]=1}});
     Object.keys(chips).forEach(function(k){
       if(!used[k])return;
-      var g=chips[k],w=g.n.length*7.2+22,right=g.s==='r';
-      gCity.appendChild(N('rect',{x:g.x-w/2,y:g.y-11,width:w,height:23,fill:'var(--blue)'}));
+      var g=chips[k],w=g.n.length*7.2+22,right=g.s==='r',cg=N('g',{});
+      cg.appendChild(N('rect',{x:g.x-w/2,y:g.y-11,width:w,height:23,fill:'var(--card)',stroke:'var(--blue)','stroke-width':1.3}));
       var t=N('text',{x:g.x,y:g.y+5,'text-anchor':'middle','font-size':10.5,'font-weight':800,
-        'letter-spacing':'.1em',fill:'var(--card)'});
-      t.textContent=g.n.toUpperCase();gCity.appendChild(t);
+        'letter-spacing':'.1em',fill:'var(--blue)'});
+      t.textContent=g.n.toUpperCase();cg.appendChild(t);
       var tipx=right?g.x-w/2-13:g.x+w/2+13,back=right?4:-4;
-      gCity.appendChild(N('path',{d:'M'+(right?g.x-w/2-4:g.x+w/2+4)+','+g.y+'L'+tipx+','+g.y+
+      cg.appendChild(N('path',{d:'M'+(right?g.x-w/2-4:g.x+w/2+4)+','+g.y+'L'+tipx+','+g.y+
         'm'+back+',-4l'+(-back)+',4l'+back+',4',stroke:'var(--blue)','stroke-width':1.6,fill:'none'}));
+      gCity.appendChild(cg);CH[k]=cg;
     });
 
     E.forEach(function(e,i){
@@ -863,27 +932,30 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     (zoomed?Object.keys(D.P):Object.keys(P).filter(function(k){return !P[k].jp})).forEach(function(k){
       if(!used[k])return;   // a city no visible route goes through is not drawn at all
       // a city is a button: reachable with Tab, opened with Enter or Space
-      var c=at(k),g=N('g',{'class':'cityg',tabindex:0,role:'button','data-c':k,
-        'aria-label':c.n+(CITY[k]?': схема города':': дороги через город')}),bx=c.x+c.lx,by=c.y+c.ly,w=c.n.length*7.2+20;
-      g.appendChild(N('line',{x1:c.x,y1:c.y,x2:bx,y2:by+(c.ly>0?-9:9),stroke:'var(--blue)','stroke-width':1.2,opacity:.65}));
-      var rect=N('rect',{x:bx-w/2,y:by-10,width:w,height:21,fill:'var(--blue)'});g.appendChild(rect);
-      var t=N('text',{x:bx,y:by+4.5,'text-anchor':'middle','font-size':10.5,'font-weight':800,'letter-spacing':'.09em',fill:'var(--card)'});
-      t.textContent=c.n.toUpperCase();g.appendChild(t);
-      var ring=N('circle',{cx:c.x,cy:c.y,r:9,fill:'none',stroke:'var(--blue)','stroke-width':1.5,opacity:0});
-      g.appendChild(ring);g.appendChild(N('circle',{cx:c.x,cy:c.y,r:3.6,fill:'var(--blue)'}));
-      function press(){
-        // у города со схемой открывается схема, у остальных остаются дороги через него
-        if(CITY[k]){openCity(k);return}
-        st.city=st.city===k?null:k; st.leg=null; render()}
+      // The label sits where the build placed it (lx, ly), as before, only without the blue
+      // box: the name, under it the dates of the side. A stop of the side gets its number on
+      // the point itself, a day trip a hollow ring, a city of the other sides a grey dot
+      var c=at(k),g=N('g',{'class':'cityg',tabindex:0,role:'button','data-c':k,'aria-label':c.n}),
+        bx=c.x+c.lx,by=c.y+c.ly;
+      var lead=N('line',{x1:c.x,y1:c.y,x2:bx,y2:by+(c.ly>0?-11:16),stroke:'var(--ink3)','stroke-width':1});
+      g.appendChild(lead);
+      var ring=N('circle',{cx:c.x,cy:c.y,r:15,fill:'none',stroke:'var(--blue)','stroke-width':2,opacity:0});
+      g.appendChild(ring);
+      g.appendChild(N('circle',{cx:c.x,cy:c.y,r:14,fill:'transparent'}));
+      var dot=N('circle',{cx:c.x,cy:c.y,r:3.6});g.appendChild(dot);
+      var num=N('text',{x:c.x,y:c.y+4,'text-anchor':'middle','class':'num'});g.appendChild(num);
+      var nm=N('text',{x:bx,y:by+1,'text-anchor':'middle','class':'nm'});nm.textContent=c.n;g.appendChild(nm);
+      var dt=N('text',{x:bx,y:by+14,'text-anchor':'middle','class':'dt'});g.appendChild(dt);
+      function press(){selectStop(k)}
       g.addEventListener('click',press);
       g.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();press()}});
       g.addEventListener('mouseenter',function(ev){tipCity(k,ev)});
       g.addEventListener('mousemove',move);
       g.addEventListener('mouseleave',function(){tip.classList.remove('on')});
       gCity.appendChild(g);
-      CT[k]={g:g,rect:rect,ring:ring,bx:bx};
+      CT[k]={g:g,ring:ring,dot:dot,num:num,dt:dt,lead:lead,up:c.ly<=0,by:by};
     });
-    return {root:root,R:R,CT:CT};
+    return {root:root,R:R,CT:CT,CH:CH,gEdge:gEdge};
   }
   var SC={all:scene(null),cn:scene(DET),jp:scene(DETJ)};
   function act(){return SC[view()]}
@@ -929,7 +1001,6 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
       root.appendChild(N('path',{d:r.d,'class':'cbank','stroke-width':r.w+1.8}))});
     c.rivers.forEach(function(r){
       root.appendChild(N('path',{d:r.d,'class':'criver','stroke-width':r.w}))});
-    root.appendChild(N('rect',{x:0,y:0,width:W,height:H,fill:'url(#gp)',opacity:.35,'pointer-events':'none'}));
     // улицы трёх рангов: чем главнее, тем толще и ярче. Над ними метро и его станции
     ['minor','main','big'].forEach(function(kind){
       if(c.roads[kind])root.appendChild(N('path',{d:c.roads[kind],'class':'croad '+kind}))});
@@ -1062,7 +1133,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   }
   // a leg of the chosen side, through the chosen city if there is one
   function on(e){
-    return !!st.set&&rsOf(st.set).indexOf(e.id)>=0&&(!st.city||e.a===st.city||e.b===st.city);
+    return !!st.set&&rsOf(st.set).indexOf(e.id)>=0;
   }
   // В детальном виде оба конца участка могут оказаться за рамкой окна — Токио → Белград.
   // Линию пришлось бы вести через весь Китай, поэтому не рисуем. Проверка отдельная
@@ -1082,22 +1153,72 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
       sc.root.setAttribute('display','inline');
       sc.PT.forEach(function(q,i){q.ring.setAttribute('opacity',st.pt===i?1:0)});
     }
-    var A=act(),R=A.R,CT=A.CT,any=st.hot!==null||st.leg!==null;
+    // The side's own legs: thick blue, the flights from home and back thin dashed blue.
+    // Legs of the other two sides: thin grey dashes under them
+    var A=act(),R=A.R,CT=A.CT,any=st.hot!==null||st.leg!==null,ri=routeInfo(curSet()),front=[];
+    var DASH={metro:'0.5 7',bus:'8 5'};
     R.forEach(function(r){
-      var vis=on(r.e)&&drawable(r.e),hot=st.hot===r.i||st.leg===r.e.id;
-      var op=!vis?.08:hot?1:any?.13:1;
-      var sw=hot?3.6:2.5;
-      r.line.setAttribute('stroke',vis?'var(--blue)':'var(--ink3)');
+      var own=on(r.e),vis=drawable(r.e),hot=st.hot===r.i||st.leg===r.e.id;
+      var home=!!(GATE[r.e.a]||GATE[r.e.b]),col=own?'var(--blue)':'var(--ink3)';
+      var sw=(own?(home?1.6:3.2):1.4)+(hot?1.6:0);
+      var dash=own?(home?'6 5':DASH[r.e.m]):'3 4';
+      var op=!vis?0:own?(any&&!hot?.3:1):(any?.4:1);
+      r.line.setAttribute('stroke',col);
       r.line.setAttribute('stroke-width',sw);
       r.line.setAttribute('opacity',op);
-      r.ticks.forEach(function(t){t.setAttribute('stroke',vis?'var(--blue)':'var(--ink3)');t.setAttribute('opacity',op)});
+      if(dash)r.line.setAttribute('stroke-dasharray',dash);else r.line.removeAttribute('stroke-dasharray');
+      r.ticks.forEach(function(t){t.setAttribute('stroke',col);t.setAttribute('opacity',own?op:0)});
+      if(own&&vis)front.push(r);
     });
+    front.forEach(function(r){A.gEdge.appendChild(r.line);r.ticks.forEach(function(t){A.gEdge.appendChild(t)})});
+    // a stop of the side: its number on the point; a day trip: a hollow ring; a city only
+    // the other sides pass: a grey dot and a grey name; a city nobody passes in this view: hidden
     Object.keys(CT).forEach(function(k){
-      var u=E.some(function(e){return (e.a===k||e.b===k)&&on(e)&&drawable(e)});
-      CT[k].g.setAttribute('opacity',u?1:.2);
-      CT[k].rect.setAttribute('fill',st.city===k?'var(--blue-d)':'var(--blue)');
-      CT[k].ring.setAttribute('opacity',st.city===k?1:0);
+      var c=CT[k],n=ri.num[k],own=ri.own[k];
+      var other=!own&&E.some(function(e){return LIVE[e.id]&&(e.a===k||e.b===k)&&drawable(e)});
+      var kind=n?'stop':own?'trip':other?'other':'';
+      c.g.setAttribute('display',kind?'inline':'none');
+      if(!kind)return;
+      c.g.setAttribute('class','cityg k-'+kind);
+      c.dot.setAttribute('r',kind==='stop'?11:kind==='trip'?5:3);
+      c.dot.setAttribute('fill',kind==='stop'?'var(--blue)':kind==='trip'?'var(--card)':'var(--ink3)');
+      c.dot.setAttribute('stroke',kind==='trip'?'var(--blue)':'none');
+      c.dot.setAttribute('stroke-width',kind==='trip'?2:0);
+      c.num.textContent=n||'';
+      var w=own?(ri.when[k]||[]).join(', '):'';
+      c.dt.textContent=w;
+      c.g.setAttribute('aria-label',posIn(det(),k).n+(n?', остановка '+n:'')+(w?', '+w:''));
+      c.ring.setAttribute('opacity',st.city===k?1:st.hl===k?.55:0);
     });
+    Object.keys(A.CH).forEach(function(k){A.CH[k].setAttribute('display',ri.own[k]?'inline':'none')});
+  }
+  // The side's own route on the map: stops numbered in the order of the plan with their
+  // dates, day trips with their days, and every city the side's legs touch
+  var RI={},EBY={};E.forEach(function(e){EBY[e.id]=e});
+  function shortMon(w){return MM.reduce(function(a,m,i){return a.split(m).join(MS[i])},String(w))}
+  function routeInfo(s){
+    if(!s)return {num:{},when:{},trip:{},own:{}};
+    if(RI[s.id])return RI[s.id];
+    var m=s.m||{},t0=Date.parse(m.d0+'T00:00:00Z'),num={},when={},trip={},own={},n=0,off=0;
+    rsOf(s.id).forEach(function(id){var e=EBY[id];if(e){own[e.a]=1;own[e.b]=1}});
+    (m.chain||[]).forEach(function(x){
+      var k=CODE[x.city]; if(x.city==null||!k)return;
+      if(!num[k]){num[k]=++n;when[k]=[]}
+      when[k].push(shortMon(x.when))});
+    daysOf(s).forEach(function(d){
+      var q=d.t.split('→').map(trim),names=[];
+      if(d.see)names.push(d.see);
+      if(d.k!=='move')names.push(q[0]);
+      names.forEach(function(nm){var k=CODE[nm];
+        if(k&&own[k]&&!num[k]&&(trip[k]=trip[k]||[]).indexOf(off)<0)trip[k].push(off)});
+      off+=d.n||1});
+    Object.keys(trip).forEach(function(k){when[k]=trip[k].map(function(i){return dshort(t0+i*DAY)})});
+    return RI[s.id]={num:num,when:when,trip:trip,own:own};
+  }
+  // a city on the map, in the table or in the list: its card under the map
+  function selectStop(k){
+    st.city=st.city===k?null:k; st.leg=null; render();
+    if(st.city)document.getElementById('stop').scrollIntoView({behavior:SMOOTH,block:'nearest'});
   }
 
   // --- Китай крупно ---
@@ -1108,7 +1229,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
 
   // Everything on screen follows st: an action changes st and calls render, always the
   // same order. A full redraw costs a few milliseconds
-  function render(){paint();tl();side();card();zoom();cities()}
+  function render(){paint();whoTabs();tl();side();card();zoom();cities()}
   // A control is found again after the redraw by its place and data attributes:
   // the table and the lists are rebuilt, the button itself is a new one
   function selectorOf(el){
@@ -1127,7 +1248,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   // Три уровня одной карты: вся, страна крупно, город схемой
   function go(mode){
     var from=st.mode==='city'?st.from:null;
-    st.mode=mode;st.sch=null;st.pt=null;st.city=null;st.leg=null;st.from=null;hidePop();
+    st.mode=mode;st.sch=null;st.pt=null;st.from=null;hidePop();
     render();
     focus();
     // back from a scheme: the keyboard returns to the button the scheme was opened with
@@ -1144,12 +1265,11 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     var h=document.querySelector('#cities .hd h3');if(h)h.focus({preventScroll:true});
   }
   // В узкой колонке карта шире своей рамки. Показываем ту её часть, где идёт маршрут:
-  // середину между крайними городами выбранного набора. Схему города — с середины
-  // Карта шире своей рамки: показываем подсказку «листайте вбок» и прячем легенду
+  // середину между крайними городами выбранного набора, а если он шире рамки — его начало.
+  // Схему города — от своего отеля. Карта шире рамки: показываем подсказку «листайте вбок»
   function panHint(){
     var over=box.scrollWidth-box.clientWidth;
     document.getElementById('zoom').classList.toggle('wide',over>1);
-    box.classList.toggle('pan',over>1);
     return over;
   }
   function focus(){
@@ -1163,7 +1283,9 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
       if(ids.indexOf(e.id)<0||!drawable(e))return;
       [e.a,e.b].forEach(function(c){
         var p=D?D.P[c]:P[c]; if(p)xs.push(p.x)})});
-    var cx=xs.length?(Math.min.apply(null,xs)+Math.max.apply(null,xs))/2:W/2;
+    // the whole route fits: its middle; it does not: its start, where the trip begins
+    var lo=Math.min.apply(null,xs),hi=Math.max.apply(null,xs),vw=box.clientWidth*W/box.scrollWidth;
+    var cx=!xs.length?W/2:hi-lo<vw-60?(lo+hi)/2:lo-30+vw/2;
     box.scrollLeft=Math.max(0,Math.min(over,cx*box.scrollWidth/W-box.clientWidth/2));
   }
 
@@ -1341,7 +1463,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     if(ev.key!=='Escape')return;
     if(!txBox.hidden){taxiClose();return}
     if(!pop.hidden){closePop();return}
-    if(st.leg){st.leg=null;render();return}
+    if(st.leg||st.city){closeStop();return}
     if(st.mode==='city')go(st.back);
     else if(st.mode!=='all')go('all');
   });
@@ -1567,6 +1689,10 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     // в поездке таблица сразу открывает сегодняшний день
     if(st.day===undefined){var td=Math.round((today()-T0)/DAY);
       st.day=td>=0&&td<ND?td:null}
+    // the table folds under its heading: open on a wide screen, folded on a phone
+    if(st.tlOpen===undefined)st.tlOpen=!NARROW.matches;
+    document.getElementById('tlh').setAttribute('aria-expanded',String(st.tlOpen));
+    document.getElementById('tlbody').hidden=!st.tlOpen;
     box.innerHTML=NARROW.matches?tlTall(rows,T0,ND):tlWide(rows,T0,ND);
     box.classList.toggle('has-day',st.day!=null);
     [].forEach.call(box.querySelectorAll('[data-d]'),function(b,idx){
@@ -1577,14 +1703,6 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
         if(st.day!=null&&NARROW.matches)document.getElementById('dayp').scrollIntoView({behavior:SMOOTH,block:'nearest'})})});
     dayp(rows,T0);
     next();
-    // the address keeps the side, without a new entry in the history «Назад»
-    function choose(g){
-      if(st.group===g)return;
-      st.group=g; st.city=null; st.leg=null;
-      var tag=TAG[g];
-      if(tag&&history.replaceState)history.replaceState(null,'','#'+tag);
-      auto();
-    }
     [].forEach.call(box.querySelectorAll('.tl-lab'),function(b){
       b.addEventListener('click',function(){
         var sel=selectorOf(b);
@@ -1594,13 +1712,8 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     [].forEach.call(box.querySelectorAll('.sg,button.mk'),function(b){
       b.addEventListener('click',function(){
         var k=b.dataset.c; choose(b.dataset.g);
-        if(CITY[k])openCity(k);
-        else{
-          // схемы у города ещё нет: открываем его страну и оставляем дороги через него
-          var m=DETJ.P[k]?'jp':'cn';
-          go(m);st.city=DETS[m].P[k]?k:null;render();
-        }
-        document.getElementById('box').scrollIntoView({behavior:SMOOTH,block:'nearest'});
+        if(CITY[k]){openCity(k);document.getElementById('box').scrollIntoView({behavior:SMOOTH,block:'nearest'})}
+        else{st.city=null;selectStop(k)}
       });
     });
   }
@@ -1680,7 +1793,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     daysOf(s).forEach(function(d){len+=d.n||1});
     // после поездки строка не нужна
     if(td>=len){b.style.display='none';b.innerHTML='';return}
-    var who=GROUPS.filter(function(g){return g.k===s.g})[0],rest=L.slice(1);
+    var rest=L.slice(1);
     // before the trip — how many days are left; in it — today and tomorrow first
     var left=td<0?(td===-1?'вылет завтра':'до вылета '+many(-td,'день','дня','дней')):'';
     var DS=td>=0?[dayLine(s,'Сегодня',td,t0),dayLine(s,'Завтра',td+1,t0)].filter(Boolean):[];
@@ -1691,7 +1804,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
         :'<div class="nx-i">'+inner+'</div>';
     }
     b.style.display='';
-    b.innerHTML='<div class="nx-h">'+(DS.length?'Сегодня и завтра':'Что дальше')+(who?' · '+esc(who.n):'')+
+    b.innerHTML='<div class="nx-h">'+(DS.length?'Сегодня и завтра':'Что дальше')+
         (left?' · '+left:'')+'</div>'+
       (DS.length?'<div class="nx-days">'+DS.map(item).join('')+'</div>':'')+
       (L.length?'<div class="nx-row">'+item(L[0])+(rest.length?'<button class="nx-more" aria-expanded="'+!!st.nx+'">'+
@@ -1703,10 +1816,10 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
       var again=b.querySelector('.nx-more');if(again)again.focus({preventScroll:true})});
     [].forEach.call(b.querySelectorAll('[data-leg]'),function(x){
       x.addEventListener('click',function(){
-        st.leg=x.dataset.leg;render();
-        document.getElementById('card').scrollIntoView({behavior:SMOOTH,block:'nearest'})})});
+        st.leg=x.dataset.leg;st.city=null;render();
+        document.getElementById('stop').scrollIntoView({behavior:SMOOTH,block:'nearest'})})});
     [].forEach.call(b.querySelectorAll('[data-day]'),function(x){
-      x.addEventListener('click',function(){st.day=+x.dataset.day;tl();
+      x.addEventListener('click',function(){st.day=+x.dataset.day;st.tlOpen=true;tl();
         document.getElementById('dayp').scrollIntoView({behavior:SMOOTH,block:'nearest'})})});
   }
 
@@ -1735,11 +1848,13 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     return a.getUTCMonth()===b.getUTCMonth()?a.getUTCDate()+'–'+sb:sa+'<br>– '+sb;
   }
 
-  // План по дням своей стороны. Открыт сразу: это главное на странице. В каждом дне
-  // переезда — время и рейс, в день заезда — где ночуем и кнопка с адресом для такси
+  // План по дням своей стороны. Day is one line: date, what, a short note. The button
+  // unfolds flight times, the longer note and where we sleep with the taxi address.
+  // In the trip today is unfolded first
   var WITH={us:'Азатом и Лизой',parents:'родителями Азата',mom:'мамой Лизы'};
   var WDS=['вс','пн','вт','ср','чт','пт','сб'];
   var TX=[];
+  var CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function trail(){
     var box=document.getElementById('trail'),wrap=document.getElementById('plan'),s=curSet(),
       tools=document.getElementById('ptools');
@@ -1748,8 +1863,16 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     var m=s.m||{},DD=daysOf(s),who=GROUPS.filter(function(g){return g.k===s.g})[0];
     document.getElementById('planh').textContent='План по дням · '+(who?who.n:'');
     if(!DD.length){box.innerHTML='<p class="psub">План по дням для этого маршрута ещё не написан</p>';tools.innerHTML='';return}
-    tools.innerHTML='<button type="button" data-p="print">Распечатать план</button>'+
+    var t0=Date.parse(m.d0+'T00:00:00Z'),tdi=Math.round((today()-t0)/DAY),todayRow=-1,o0=0;
+    DD.forEach(function(d,i){var n=d.n||1;if(tdi>=o0&&tdi<o0+n)todayRow=i;o0+=n});
+    if(st.open===undefined){st.open={};if(todayRow>=0)st.open[todayRow]=true}
+    var allOpen=DD.every(function(d,i){return st.open[i]});
+    tools.innerHTML='<button type="button" data-p="all" aria-pressed="'+allOpen+'">'+(allOpen?'Свернуть все дни':'Раскрыть все дни')+'</button>'+
+      '<button type="button" data-p="print">Распечатать план</button>'+
       '<button type="button" data-p="ics">Рейсы и сроки в календарь</button>';
+    tools.querySelector('[data-p="all"]').addEventListener('click',function(){
+      DD.forEach(function(d,i){st.open[i]=!allOpen});trail();
+      document.querySelector('#ptools [data-p="all"]').focus({preventScroll:true})});
     tools.querySelector('[data-p="print"]').addEventListener('click',function(){window.print()});
     tools.querySelector('[data-p="ics"]').addEventListener('click',function(){saveIcs(s)});
     // the day a stay starts: the day you arrive there
@@ -1758,15 +1881,18 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     tlModel(s).segs.forEach(function(g){if(!g.stop)return;
       var code=CODE[g.city],i=idx[Math.floor(g.a/2)];
       var hs=stayHotel(s,code,seen); if(i!=null&&!at[i])at[i]={g:g,code:code,hs:hs}});
-    var t0=Date.parse(m.d0+'T00:00:00Z'),meet=m.meet||[];
+    var meet=m.meet||[],HL=[];
     TX=[]; off=0;
     box.innerHTML='<ol class="plan">'+DD.map(function(d,i){
       var n=d.n||1,num=dates(m.d0,off,n),wd=n<2?WDS[new Date(t0+off*DAY).getUTCDay()]:''; off+=n;
       var gs=meet[i]||[],q=d.t.split('→').map(trim);
       var e=d.k==='move'?legOf(s,q[q.length-2],q[q.length-1]):null;
-      var x=at[i],stay='';
+      var x=at[i],stay='',nh='';
+      // the city this day is about: a ring around it on the map when the day is unfolded
+      HL[i]=CODE[d.k==='move'?q[q.length-1]:q[0]]||null;
       if(x){
         var hs=x.hs,h=hs.h,name=hs.n||(hs.st==='todo'?'жильё не забронировано':'');
+        if(hs.st==='todo')nh='<span class="pill todo">нет жилья</span>';
         var sts=hs.st==='buy'?'<span class="ok">✓ оплачено</span>':pill(hs.st==='todo'?'todo':hs.st).replace('надо купить','надо забронировать');
         var pay=hs.st==='book'&&h.pay?'<span>'+(h.auto?'с карты спишут ':'оплатить до ')+dstr(Date.parse(h.pay+'T00:00:00Z'))+'</span>':'';
         if(h.addr)TX.push({n:h.local||hs.n,a:h.addr,t:h.tel||'',ru:x.g.city+(hs.n?' · '+hs.n:'')});
@@ -1775,13 +1901,26 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
           (h.addr?'<button type="button" class="taxi" data-tx="'+(TX.length-1)+'">Адрес для такси</button>':'')+'</span>'+
           (h.addr?'<span class="pa">Адрес для такси: '+esc((h.local||hs.n)+', '+h.addr+(h.tel?', тел. '+h.tel:''))+'</span>':'');
       }
-      return '<li class="'+(d.k==='move'?'move ':'')+(gs.length?'met':'')+'"><span class="d">'+num+(wd?'<br>'+wd:'')+
-        '</span><span><span class="t">'+esc(d.t)+(e?(e.s==='buy'?'<span class="ok">✓ куплено</span>':pill(e.s,e)):'')+
+      var more=times(d)+(d.x?'<span class="ex">'+esc(d.x)+'</span>':'')+stay,op=!!st.open[i]&&!!more;
+      var head='<span class="d">'+num+(wd?'<br>'+wd:'')+'</span><span><span class="t">'+esc(d.t)+
+        (e?(e.s==='buy'?'<span class="ok">✓ куплено</span>':pill(e.s,e)):'')+nh+
         (gs.length?'<span class="tog">вместе с '+gs.map(function(g){return WITH[g]}).join(' и ')+'</span>':'')+
-        '</span>'+times(d)+'<span class="c">'+esc(d.c)+'</span>'+
-        (d.x?'<span class="ex">'+esc(d.x)+'</span>':'')+stay+'</span></li>'}).join('')+'</ol>';
+        '</span><span class="c">'+esc(d.c)+'</span></span>';
+      return '<li class="'+(d.k==='move'?'move ':'')+(gs.length?'met ':'')+(i===todayRow?'today':'')+'">'+
+        (more?'<button type="button" class="pr" data-o="'+i+'" aria-expanded="'+op+'" aria-controls="pd'+i+'">'+head+CHEV+'</button>'+
+          '<div class="pd" id="pd'+i+'"'+(op?'':' hidden')+'>'+more+'</div>'
+          :'<div class="pr">'+head+'</div>')+'</li>'}).join('')+'</ol>';
     [].forEach.call(box.querySelectorAll('.taxi'),function(b){
       b.addEventListener('click',function(){taxi(TX[+b.dataset.tx],b)})});
+    // unfolding a day does not rebuild the plan: focus stays, the map rings the day's city
+    [].forEach.call(box.querySelectorAll('button.pr'),function(b){
+      b.addEventListener('click',function(){
+        var i=+b.dataset.o,pd=document.getElementById('pd'+i),op=pd.hidden;
+        pd.hidden=!op; b.setAttribute('aria-expanded',String(op)); st.open[i]=op;
+        st.hl=op?HL[i]:null; paint();
+        var all=document.querySelector('#ptools [data-p="all"]'),every=DD.every(function(d,j){return st.open[j]});
+        all.textContent=every?'Свернуть все дни':'Раскрыть все дни';all.setAttribute('aria-pressed',String(every));
+      })});
   }
   // Адрес для такси: на весь экран, крупно, на местном языке — телефон показывают водителю
   var txBox=document.getElementById('taxi'),txFrom=null;
@@ -1846,59 +1985,132 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     setTimeout(function(){URL.revokeObjectURL(url);a.remove()},1000);
   }
 
-  // Правая панель: один блок, содержимое зависит от того, что выбрано.
-  // Участок важнее города, город важнее плана по дням.
-  function card(){
-    var box=document.getElementById('card'),h='';
-    var e=st.leg?E.filter(function(x){return x.id===st.leg})[0]:null;
-    if(e){
-      h='<div class="ch"><b>'+esc(pos(e.a).n+' → '+pos(e.b).n)+'</b>'+
-        '<button class="x" data-close aria-label="Закрыть">&times;</button></div><div class="cb">'+
-        '<div class="row"><span>чем</span><b>'+MODE[e.m]+'</b></div>'+
-        '<div class="row"><span>в пути</span><b>'+esc(e.t)+'</b></div>'+
-        '<div class="row"><span>цена на человека</span><b>'+(e.z?'в том же билете':money(e.e))+'</b></div>'+
+  // Under the price: what is already paid of it. Under the map: the card of the chosen
+  // stop or leg. Then the day plan
+  function card(){paid();stop();trail()}
+  // оплачено — по деньгам: купленные билеты и купленное жильё против цены всей поездки.
+  // Цена ночи в данных — за номер, на человека её делит тот же множитель, что и в сумме отелей
+  function paid(){
+    var box=document.getElementById('paid'),s=curSet();
+    if(!s){box.innerHTML='';return}
+    var m=s.m||{};
+    var paid=E.filter(function(x){return rsOf(s.id).indexOf(x.id)>=0&&x.s==='buy'})
+      .reduce(function(a,x){return a+x.e},0);
+    var seenP={};
+    var nights=((m.chain)||[]).filter(function(x){return x.city!=null}).map(function(x){
+      var k=CODE[x.city],flat=k==='tyo'&&m.flat,hs=stayHotel(s,k,seenP);
+      return {k:k,flat:flat,st:hs.st,raw:flat?0:x.n*(hs.e||(STAY[k]?STAY[k].e:0))}});
+    var rawSum=nights.reduce(function(a,x){return a+x.raw},0),share=rawSum?(m.stay||0)/rawSum:0;
+    // квартира в Токио оплачивается один раз, даже если Токио стоит в маршруте двумя стоянками
+    var flatPaid=false;
+    nights.forEach(function(x){
+      if(x.st!=='buy')return;
+      if(!x.flat)paid+=Math.round(x.raw*share);
+      else if(!flatPaid){paid+=m.flat;flatPaid=true}});
+    var total=pv(s),pct=total?Math.round(paid/total*100):0;
+    box.innerHTML='<div class="sumx"><div class="brk">дорога '+money(pv(s,'eur'))+' · отели '+money(m.stay||0)+
+      (m.flat?' · квартира в Токио '+money(m.flat):'')+'</div>'+
+      '<div class="prog"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="progl"><b>Оплачено '+money(paid)+' из '+money(total)+'</b> — '+pct+' %</div></div>';
+  }
+  var STX=[];
+  function stopHead(no,title,sub){
+    return '<div class="hd">'+(no?'<span class="sn" aria-hidden="true">'+no+'</span>':'')+
+      '<div><h3 tabindex="-1">'+title+'</h3>'+(sub?'<small>'+sub+'</small>':'')+'</div>'+
+      '<button type="button" class="x" data-close aria-label="Закрыть">×</button></div>';
+  }
+  // A city of the map for the chosen side: when it is there, with whom, where it sleeps,
+  // what it does there by day, the city scheme
+  function stopCity(k,s){
+    var name=posAll(k).n,ri=routeInfo(s),m=(s&&s.m)||{},t0=Date.parse(m.d0+'T00:00:00Z');
+    var who=GROUPS.filter(function(g){return g.k===st.group})[0];
+    var stays=(m.chain||[]).filter(function(x){return x.city===name});
+    var sub=stays.length?stays.map(function(x){return esc(x.when)+' · '+many(x.n,'ночь','ночи','ночей')}).join(', потом ')
+      :ri.trip[k]?'на день · '+esc(ri.when[k].join(', '))
+      :ri.own[k]?'проездом'
+      :'в плане стороны «'+esc(who?who.sh:'')+'» этого города нет';
+    var body='',segs=s&&s.m?tlModel(s).segs:[],mine=segs.filter(function(g){return CODE[g.city]===k});
+    GROUPS.forEach(function(g){
+      var w=g.k!==st.group&&st.pick[g.k]?meetWhen(st.set,st.pick[g.k],k):'';
+      if(w)body+='<div class="rw"><span class="k">вместе с '+WITH[g.k]+'</span><b>'+esc(w)+'</b></div>'});
+    STX=[];
+    var seen={};
+    segs.forEach(function(g){
+      if(!g.stop)return;
+      var code=CODE[g.city],hs=stayHotel(s,code,seen),h=hs.h;
+      if(code!==k)return;
+      var meta=[];
+      if(stays.length>1)meta.push(g.stop.when);
+      if(hs.st==='book'&&h.pay)meta.push((h.auto?'с карты спишут ':'оплатить до ')+dstr(Date.parse(h.pay+'T00:00:00Z')));
+      if(h.free)meta.push('бесплатная отмена до '+freeTill(h.free));
+      if(hs.e)meta.push(money(Math.round(hs.e))+' за номер за ночь');
+      else if(STAY[k]&&!(k==='tyo'&&m.flat))meta.push('≈ '+money(STAY[k].e)+' за номер за ночь');
+      var tx='';
+      if(h.addr){STX.push({n:h.local||hs.n,a:h.addr,t:h.tel||'',ru:g.city+(hs.n?' · '+hs.n:'')});
+        tx='<button type="button" class="taxi" data-stx="'+(STX.length-1)+'">Адрес для такси</button>'}
+      body+='<div class="rw"><span><span class="k">Ночуем: </span><b>'+
+        esc(hs.n||(hs.st==='todo'?'жильё не забронировано':'жильё'))+'</b>'+
+        (meta.length?'<small>'+esc(meta.join(' · '))+'</small>':'')+'</span>'+
+        (hs.st==='buy'?'<span class="ok">✓ оплачено</span>':pill(hs.st).replace('надо купить','надо забронировать'))+tx+'</div>';
+    });
+    // days of the plan here: the days of its stays, its day trips, and moves through it
+    var off=0,L=[];
+    daysOf(s).forEach(function(d){
+      var n=d.n||1,i=off,q=d.t.split('→').map(trim); off+=n;
+      var here=mine.some(function(g){return i*2<g.b&&(i+n)*2>g.a})||q.indexOf(name)>=0||d.see===name;
+      if(!here)return;
+      var c=(d.dep?d.dep+(d.arr?' → '+d.arr:'')+(d.fl?', '+d.fl:'')+' · ':'')+d.c;
+      L.push('<li><b>'+(n>1?dates(m.d0,i,n).replace('<br>',' '):dshort(t0+i*DAY))+'</b><span>'+
+        (d.t!==name?esc(d.t)+'<small>'+esc(c)+'</small>':esc(c))+'</span></li>');
+    });
+    var acts='';
+    if(CITY[k])acts+='<button type="button" class="main" data-sch="'+k+'">Схема города: отель и места</button>';
+    if(posAll(k).wiki)acts+='<a href="'+esc(posAll(k).wiki)+'" target="_blank" rel="noopener">О городе в Википедии</a>';
+    return stopHead(ri.num[k]||'',esc(name),sub)+'<div class="bd">'+body+
+      (L.length?'<ul class="days">'+L.join('')+'</ul>':'')+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
+  }
+  function stop(){
+    var box=document.getElementById('stop'),s=curSet(),h='';
+    var e=st.leg?EBY[st.leg]:null;
+    if(st.mode!=='city'&&e){
+      var t0=s&&s.m?Date.parse(s.m.d0+'T00:00:00Z'):null,dd=s&&t0!=null?legDate(s,e):null;
+      h=stopHead('',esc(legEnds(s,e).join(' → ')),MODE[e.m]+', '+esc(e.t)+(dd!=null?' · '+dstr(t0+dd*DAY):''))+
+        '<div class="bd"><div class="rw"><span class="k">цена на человека</span><b>'+(e.z?'в том же билете':money(e.e))+'</b></div>'+
+        '<div class="rw"><span class="k">билет</span>'+(e.s==='buy'?'<span class="ok">✓ куплено</span>':pill(e.s,e))+'</div>'+
         (e.d?'<p class="note">'+esc(e.d)+'</p>':'')+
-        (e.u?'<a class="btn" href="'+e.u+'" target="_blank" rel="noopener">Открыть билет →</a>':'')+
-        '</div>';
-    }else if(st.city){
-      var c=P[st.city],near=E.filter(function(x){return (x.a===st.city||x.b===st.city)&&on(x)});
-      h='<div class="ch"><b>'+esc(c.n)+'</b>'+
-        '<button class="x" data-close aria-label="Закрыть">&times;</button></div><div class="cb">'+
-        cityFacts(st.city,'row')+
-        '<div class="row"><span>дорог отсюда</span><b>'+near.length+'</b></div>'+
-        '<p class="note">На карте остались только дороги через этот город. Нажмите ещё раз, чтобы снять.</p>'+
-        (c.wiki?'<a class="btn gh" href="'+c.wiki+'" target="_blank" rel="noopener">О городе в Википедии →</a>':'')+
-        '</div>';
-    }else if(st.set){
-      var s=curSet(),m=s.m||{};
-      // оплачено — по деньгам: купленные билеты и купленное жильё против цены всей поездки.
-      // Цена ночи в данных — за номер, на человека её делит тот же множитель, что и в сумме отелей
-      var paid=E.filter(function(x){return rsOf(s.id).indexOf(x.id)>=0&&x.s==='buy'})
-        .reduce(function(a,x){return a+x.e},0);
-      var seenP={};
-      var nights=((m.chain)||[]).filter(function(x){return x.city!=null}).map(function(x){
-        var k=CODE[x.city],flat=k==='tyo'&&m.flat,hs=stayHotel(s,k,seenP);
-        return {k:k,flat:flat,st:hs.st,raw:flat?0:x.n*(hs.e||(STAY[k]?STAY[k].e:0))}});
-      var rawSum=nights.reduce(function(a,x){return a+x.raw},0),share=rawSum?(m.stay||0)/rawSum:0;
-      // квартира в Токио оплачивается один раз, даже если Токио стоит в маршруте двумя стоянками
-      var flatPaid=false;
-      nights.forEach(function(x){
-        if(x.st!=='buy')return;
-        if(!x.flat)paid+=Math.round(x.raw*share);
-        else if(!flatPaid){paid+=m.flat;flatPaid=true}});
-      var total=pv(s),pct=total?Math.round(paid/total*100):0;
-      h='<div class="sumx"><div class="brk">дорога '+money(pv(s,'eur'))+' · отели '+money(m.stay||0)+
-        (m.flat?' · квартира в Токио '+money(m.flat):'')+'</div>'+
-        '<div class="prog"><i style="width:'+pct+'%"></i></div>'+
-        '<div class="progl"><b>Оплачено '+money(paid)+' из '+money(total)+'</b> — '+pct+' %</div>'+
-        '</div>';
-    }
+        (e.u?'<div class="acts"><a class="main" href="'+esc(e.u)+'" target="_blank" rel="noopener">Открыть билет</a></div>':'')+'</div>';
+    }else if(st.mode!=='city'&&st.city)h=stopCity(st.city,s);
     box.hidden=!h; box.innerHTML=h;
-    trail();
-    var x=box.querySelector('[data-close]');
-    if(x)x.addEventListener('click',function(){
-      // маршрут один — крестик закрывает только участок или город, сам маршрут остаётся
-      st.leg=null;st.city=null;render()});
+    if(!h)return;
+    box.querySelector('[data-close]').addEventListener('click',closeStop);
+    var sch=box.querySelector('[data-sch]');
+    if(sch)sch.addEventListener('click',function(){openCity(sch.dataset.sch)});
+    [].forEach.call(box.querySelectorAll('[data-stx]'),function(b){
+      b.addEventListener('click',function(){taxi(STX[+b.dataset.stx],b)})});
+  }
+  // the card closes; the keyboard goes back to the city on the map if it was one
+  function closeStop(){
+    var k=st.city; st.leg=null; st.city=null; render();
+    if(k)refocus('#svg .cityg[data-c="'+k+'"]');
+  }
+  // Tabs over the page: whose route. The same as #us, #par, #mom at the end of the address
+  var TABN={us:'Азат и Лиза',parents:'Родители',mom:'Мама Лизы'};
+  function whoTabs(){
+    var b=document.getElementById('who');
+    b.innerHTML=GROUPS.filter(function(g){return setOf(g.k)}).map(function(g){
+      return '<button type="button" data-g="'+g.k+'" aria-pressed="'+(st.group===g.k)+'">'+esc(TABN[g.k]||g.n)+'</button>'}).join('');
+    [].forEach.call(b.querySelectorAll('button'),function(x){
+      x.addEventListener('click',function(){var sel=selectorOf(x);choose(x.dataset.g);render();focus();refocus(sel)})});
+  }
+  // the address keeps the side, without a new entry in the history «Назад». The parents
+  // and Liza's mother travel only in China: their map opens on China
+  function choose(g){
+    if(st.group===g)return;
+    st.group=g; st.city=null; st.leg=null; st.open=undefined; st.hl=null;
+    var tag=TAG[g];
+    if(tag&&history.replaceState)history.replaceState(null,'','#'+tag);
+    if(st.mode!=='city')st.mode=g==='us'?'all':'cn';
+    auto();
   }
 
   // Что известно про город у выбранного маршрута: дни, общие дни, ночи, цена ночи.
@@ -1925,14 +2137,14 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   function daysIn(o){return Math.max(o.d,o.n)}
   function tipCity(k,ev){
     tip.innerHTML='<b class="h">'+esc(pos(k).n)+'</b>'+cityFacts(k,'r')+
-      '<div class="k">'+(CITY[k]?'нажмите — схема города':'нажмите — дороги через город')+'</div>';
+      '<div class="k">нажмите — подробности под картой</div>';
     tip.classList.add('on');move(ev);
   }
   function show(e,ev){
     var A=pos(e.a),B=pos(e.b);
     tip.innerHTML='<b class="h">'+A.n+' → '+B.n+'</b>'+
       '<div class="r"><b>'+(e.z?'в том же билете':money(e.e))+'</b><span>'+e.t+'</span></div>'+
-      '<div class="k">нажмите — подробности справа</div>';
+      '<div class="k">нажмите — подробности под картой</div>';
     tip.classList.add('on');move(ev);
   }
   function move(ev){
@@ -1961,7 +2173,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
       var k=dd!=null?dd:999,o=ord?ord.indexOf(e.id):i;
       ((stt==='todo'||stt==='wait'||stt==='book')?A:B).push({k:k,o:o,h:row});
     });
-    if(s0&&s0.m&&!st.city){
+    if(s0&&s0.m){
       // stays: nights from the day plan, per person the same way the hotel total is shared
       var m=s0.m,segs=tlModel(s0).segs.filter(function(g){return g.stop});
       var raw=segs.map(function(g){var k=CODE[g.city],own=hotelOf(s0,k).e;
@@ -1972,8 +2184,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
       segs.forEach(function(g,j){
         var k=CODE[g.city],hs=stayHotel(s0,k,seen),tyo=k==='tyo'&&m.flat,day=Math.floor(g.a/2);
         var price=tyo?(flatDone?0:m.flat):per[j]; if(tyo)flatDone=true;
-        var tag=CITY[k]?'button':'div';
-        var row='<li><'+tag+' class="row"'+(CITY[k]?' data-c="'+k+'"':'')+'>'+
+        var row='<li><button class="row" data-c="'+k+'">'+
           '<span class="dt">'+dshort(t0+day*DAY)+'</span>'+
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-6 9 6v11M9 20v-6h6v6"/></svg>'+
           '<span class="nm">'+esc(g.city)+(hs.n?' · '+esc(hs.n):'')+
@@ -1981,7 +2192,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
             (hs.st==='book'&&hs.h.pay?', '+(hs.h.auto?'с карты спишут ':'оплатить до ')+dshort(Date.parse(hs.h.pay+'T00:00:00Z')):'')+'</span></span>'+
           (hs.st==='buy'?'<span class="ok">✓ оплачено</span>':pill(hs.st==='todo'?'todo':hs.st).replace('надо купить','надо забронировать'))+
           '<span class="pr">'+(price?money(price):'')+'</span>'+
-          '</'+tag+'></li>';
+          '</button></li>';
         ((hs.st==='todo'||hs.st==='book')?A:B).push({k:day,o:1e3,h:row});
       });
     }
@@ -1992,7 +2203,7 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
       (A.length?'<ul class="leg">'+A.map(function(x){return x.h}).join('')+'</ul>'
         :'<p class="empty">Всё куплено и забронировано.</p>')+
       (B.length?'<details class="done"'+(st.doneOpen?' open':'')+'><summary>'+
-        (st.city?'Остальные':'Уже куплено и что купим на месте')+' · '+B.length+'</summary>'+
+        'Уже куплено и что купим на месте · '+B.length+'</summary>'+
         '<ul class="leg">'+B.map(function(x){return x.h}).join('')+'</ul></details>':'');
     var dn0=document.querySelector('#leg .done');
     if(dn0)dn0.addEventListener('toggle',function(){st.doneOpen=dn0.open});
@@ -2004,21 +2215,23 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     }
     document.getElementById('sum').textContent=val;
     document.getElementById('sumlab').textContent=lab;
-    document.getElementById('sideh').textContent=
-      st.city?pos(st.city).n+': дороги':'Что осталось купить';
+    // the list folds under its heading: open on a wide screen, folded on a phone
+    if(st.buyOpen===undefined)st.buyOpen=window.matchMedia('(min-width:901px)').matches;
+    var sh=document.getElementById('sideh');
+    sh.textContent='Что осталось купить'+(A.length?' · '+A.length:'');
+    sh.setAttribute('aria-expanded',String(st.buyOpen));
+    document.getElementById('leg').hidden=!st.buyOpen;
     [].forEach.call(document.querySelectorAll('#leg button[data-i]'),function(b){
       var i=+b.dataset.i;
       b.addEventListener('mouseenter',function(){st.hot=i;paint()});
       b.addEventListener('mouseleave',function(){st.hot=null;paint()});
       b.addEventListener('click',function(){pick(E[i].id);
         var again=document.querySelector('#leg button[data-i="'+i+'"]');if(again)again.focus({preventScroll:true});
-        if(st.leg&&window.matchMedia('(max-width:900px)').matches)
-          document.getElementById('card').scrollIntoView({behavior:SMOOTH,block:'nearest'})});
+        if(st.leg)document.getElementById('stop').scrollIntoView({behavior:SMOOTH,block:'nearest'})});
     });
     [].forEach.call(document.querySelectorAll('#leg button[data-c]'),function(b){
-      b.addEventListener('click',function(){openCity(b.dataset.c);
-        if(window.matchMedia('(max-width:900px)').matches)
-          document.getElementById('box').scrollIntoView({behavior:SMOOTH,block:'start'})});
+      b.addEventListener('click',function(){var k=b.dataset.c;selectStop(k);
+        var again=document.querySelector('#leg button[data-c="'+k+'"]');if(again)again.focus({preventScroll:true})});
     });
   }
 
@@ -2045,13 +2258,16 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
   function route(){
     var hw=HASH[(location.hash||'').slice(1)];
     if(hw){st.group=hw;setCur(hw==='us'?'eur':'rub')}
-    st.city=null;st.leg=null;st.day=undefined;st.nx=false;st.sch=null;st.pt=null;st.from=null;hidePop();
+    st.city=null;st.leg=null;st.day=undefined;st.nx=false;st.sch=null;st.pt=null;st.from=null;
+    st.open=undefined;st.hl=null;hidePop();
     auto();
-    // on a phone the general map scrolls sideways: the parents and Liza's mother travel
-    // only in China, so the China view opens first. «Вся карта» is one tap away
-    st.mode=st.group!=='us'&&window.matchMedia('(max-width:900px)').matches?'cn':'all';
+    // the parents and Liza's mother travel only in China, so the China view opens first:
+    // their route is larger there. «Вся карта» is one tap away
+    st.mode=st.group!=='us'?'cn':'all';
     render();focus();
   }
+  [['sideh','buyOpen',side],['tlh','tlOpen',tl]].forEach(function(f){
+    document.getElementById(f[0]).addEventListener('click',function(){st[f[1]]=!st[f[1]];f[2]()})});
   facts();route();
   // при смене размера окна только сверяем подсказку. Прокрутку карты не трогаем:
   // телефон шлёт resize каждый раз, когда прячет адресную строку
