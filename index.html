@@ -1348,6 +1348,9 @@ svg[data-hide~="hotel"] .k-hotel{display:none}
     st.mode='city';st.sch=k;st.pt=null;st.city=null;st.leg=null;hidePop();
     render();
     focus();
+    // the scheme replaces the map in place: bring its top into view, the button that
+    // opened it may sit far below (the stop card, the plan)
+    document.getElementById('zoom').scrollIntoView({behavior:SMOOTH,block:'start'});
     var h=document.querySelector('#cities .hd h3');if(h)h.focus({preventScroll:true});
   }
   // В узкой колонке карта шире своей рамки. Показываем ту её часть, где идёт маршрут:
