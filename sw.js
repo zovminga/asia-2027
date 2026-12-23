@@ -1,7 +1,7 @@
 // Keeps a copy of the page for the road: without signal the page opens from the copy.
 // Written by scripts/build_map.py, do not edit by hand. VERSION is a hash of the page:
 // a new page means a new copy.
-const VERSION = "c9c60dda2983";
+const VERSION = "f0a8b918d19f";
 // how long to wait for the network before showing the copy
 const WAIT_MS = 4000;
 
